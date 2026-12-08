@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How the study of real neurons helped create modern artificial intelligence.">
+  <title>Brains and Machines | Yilang Gao</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Open+Sans:wght@400;600;800&display=swap">
+  <!-- My own stylesheet, written from scratch. No Bootstrap on this page. -->
+  <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body>
+
+  <!-- Header: links back to the main site, then the page title -->
+  <div class="page-top" id="top">
+    <nav class="site-links" aria-label="Main site">
+      <a class="name" href="index.html">Yilang Gao</a>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="resume.html">Résumé</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="title-block">
+      <h1>Brains and Machines</h1>
+      <p>I study neuroscience, and I'm fascinated by artificial intelligence. The two fields have been trading ideas for more than eighty years.</p>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- On-page anchors: each link jumps to an id further down -->
+    <nav class="jump-links" aria-label="On this page">
+      <h2>On this page</h2>
+      <ul>
+        <li><a href="#compare">Real and artificial neurons</a></li>
+        <li><a href="#history">How brain science shaped AI</a></li>
+        <li><a href="#play">Play: Beat the Neuron</a></li>
+        <li><a href="#watch">Watch: the future of AI</a></li>
+        <li><a href="#explore">Explore: AI searches by state</a></li>
+      </ul>
+    </nav>
+
+    <h2 id="compare">Real and artificial neurons</h2>
+    <p>The human brain holds roughly 86 billion neurons and runs on about 20 watts, less power than most old light bulbs used. An artificial neuron is much simpler: it is a short piece of arithmetic. It borrows one idea from biology, which is to add up many signals and respond when the total is high enough.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <td></td>
+          <th scope="col">In the brain</th>
+          <th scope="col">In a computer</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">What it is</th>
+          <td>A living cell</td>
+          <td>A weighted sum</td>
+        </tr>
+        <tr>
+          <th scope="row">How it signals</th>
+          <td>Electrical spikes and chemicals</td>
+          <td>A single number</td>
+        </tr>
+        <tr>
+          <th scope="row">What learning changes</th>
+          <td>The strength of synapses</td>
+          <td>The size of the weights</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="history">How brain science shaped AI</h2>
+
+    <!-- Unordered lists nested inside an ordered list -->
+    <ol class="timeline">
+      <li>
+        <strong>1943: a neuron on paper</strong>
+        <ul>
+          <li>Warren McCulloch and Walter Pitts described the neuron as a simple logic unit.</li>
+          <li>It could switch on or off, but it could not learn.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>1958: a neuron that learns</strong>
+        <ul>
+          <li>Psychologist Frank Rosenblatt introduced the perceptron, which adjusted its own weights.</li>
+          <li>In 1969, Marvin Minsky and Seymour Papert showed how limited a single layer of them is.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>1959: how cats see edges</strong>
+        <ul>
+          <li>David Hubel and Torsten Wiesel found cells in a cat's visual cortex that respond to edges at particular angles.</li>
+          <li>Their work later inspired networks that recognize images.</li>
+        </ul>
+      </li>
+      <li>
+        <strong>1986: many layers at once</strong>
+        <ul>
+          <li>David Rumelhart, Geoffrey Hinton, and Ronald Williams popularized backpropagation, a way to train networks with hidden layers.</li>
+          <li>Today's large AI models are still trained with it.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h2 id="play">Play: Beat the Neuron</h2>
+    <p>I made this game with help from AI. You draw a line to sort the dots, then watch a single artificial neuron learn to do the same thing. The last round shows the problem Minsky and Papert wrote about.</p>
+    <div class="game-card">
+      <a href="webapp.html"><img src="assets/img/beat-the-neuron.png" alt="The Beat the Neuron game board, with a line separating teal circles from orange triangles" width="1120" height="1120"></a>
+      <div>
+        <p>Five rounds, about three minutes.</p>
+        <a class="button" href="webapp.html">Play the game</a>
+      </div>
+    </div>
+
+    <h2 id="watch">Watch: the future of AI</h2>
+    <p>Dario Amodei is the CEO of Anthropic, the company that makes the AI model Claude. He studied the brain too: his PhD research was in biophysics, on how groups of neurons behave together.</p>
+    <div class="video">
+      <iframe src="https://www.youtube.com/embed/qRQ06azN5FU" title="Anthropic CEO Dario Amodei on the Future of AI" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    </div>
+    <p class="caption">&ldquo;Anthropic CEO Dario Amodei on the Future of AI,&rdquo; from <a href="https://youtu.be/qRQ06azN5FU">Bloomberg Tech on YouTube</a>.</p>
+
+    <h2 id="explore">Explore: AI searches by state</h2>
+    <p>Which AI image generator did people in each state search for most? Point at a state to see its favorite, or press <strong>Midjourney</strong>, <strong>Dall E</strong>, or <strong>Stable Diffusion</strong> to change the top-ten list.</p>
+  </div>
+
+  <!-- Live Tableau graph. It sits outside .content because it needs more width. -->
+  <div class="tableau" tabindex="0" role="region" aria-label="Interactive Tableau chart of AI searches by state">
+    <iframe src="https://public.tableau.com/views/MostPopularGenerativeAISearchintheUSA/Dashboard?:embed=y&amp;:showVizHome=no&amp;:display_count=n&amp;:device=desktop&amp;:language=en-US" title="Most Popular Generative AI Searches in the USA, a Tableau dashboard" loading="lazy" allowfullscreen></iframe>
+  </div>
+
+  <div class="content">
+    <p class="caption">Chart by <a href="https://public.tableau.com/app/profile/sherzodbek.ibragimov/viz/MostPopularGenerativeAISearchintheUSA/Dashboard">Sherzodbek Ibragimov on Tableau Public</a>, using data from Google Trends. Published in February 2024.</p>
+
+    <div class="author">
+      <img src="assets/img/yilang-ridge.jpg" alt="Yilang Gao on a rocky ridge above green hills" width="900" height="1125" loading="lazy">
+      <div>
+        <h2>About the author</h2>
+        <p>I'm Yilang Gao, a neuroscience major at Brigham Young University. You can read <a href="about.html">more about me</a> or see <a href="resume.html">my résumé</a>.</p>
+        <p><a href="#top">Back to top</a></p>
+      </div>
+    </div>
+  </div>
+
+  <footer>&copy; 2026 Yilang Gao</footer>
+
+</body>
+</html>

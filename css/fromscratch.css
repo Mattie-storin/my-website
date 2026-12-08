@@ -1,0 +1,280 @@
+/* Stylesheet for fromscratch.html, written from scratch. */
+
+/* ---------- Whole page ---------- */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #eaf2f4; /* custom background color */
+  color: #17303a;
+  font-family: Lora, Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.65;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 4rem 0 1rem;
+  font-size: 1.9rem;
+}
+
+a {
+  color: #00687f;
+}
+
+a:hover {
+  color: #c4501b;
+}
+
+/* ---------- Header ---------- */
+.page-top {
+  padding: 1.25rem 1.25rem 4.5rem;
+  background-color: #17303a;
+  color: #ffffff;
+}
+
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.site-links a {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.site-links a:hover {
+  text-decoration: underline;
+}
+
+.site-links .name {
+  margin-right: auto;
+  font-weight: 800;
+}
+
+.title-block {
+  max-width: 720px;
+  margin: 5rem auto 0;
+}
+
+.title-block h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.5rem, 8vw, 4.25rem);
+}
+
+.title-block p {
+  margin: 0;
+  font-size: 1.3rem;
+  color: #d5e5ea;
+}
+
+/* ---------- Main column ---------- */
+.content {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.jump-links {
+  margin-top: 2.5rem;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 1rem;
+}
+
+.jump-links h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.jump-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jump-links li {
+  padding: 0.2rem 0;
+}
+
+.caption {
+  margin-top: 0.75rem;
+  font-size: 1rem;
+  font-style: italic;
+  color: #52666f;
+}
+
+/* ---------- Comparison table ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #ffffff;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 1rem;
+}
+
+th,
+td {
+  padding: 0.8rem 1rem;
+  border: 1px solid #cfdde1;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  background-color: #00687f;
+  color: #ffffff;
+}
+
+/* ---------- Timeline (nested list) ---------- */
+.timeline {
+  padding-left: 1.5rem;
+}
+
+.timeline > li {
+  margin-bottom: 1.5rem;
+}
+
+.timeline > li::marker {
+  color: #c4501b;
+  font-weight: 700;
+}
+
+.timeline ul {
+  margin-top: 0.4rem;
+  padding-left: 1.25rem;
+}
+
+/* ---------- Game link ---------- */
+.game-card {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.game-card img {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #cfdde1;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border-radius: 6px;
+  background-color: #00687f;
+  color: #ffffff;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button:hover {
+  background-color: #17303a;
+  color: #ffffff;
+}
+
+/* ---------- YouTube and Tableau ---------- */
+.video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background-color: #17303a;
+}
+
+/* The chart has a fixed size of 1450 x 930, so it is shrunk to 76%.
+   The negative margins remove the empty space that shrinking leaves behind.
+   Small screens can scroll the chart sideways. */
+.tableau {
+  max-width: 1102px;
+  margin: 1.5rem auto 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.tableau iframe {
+  display: block;
+  width: 1450px;
+  height: 930px;
+  margin: 0 -348px -223px 0;
+  border: 0;
+  background-color: #f5f5f5;
+  transform: scale(0.76);
+  transform-origin: top left;
+}
+
+/* ---------- Author and footer ---------- */
+.author {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 4rem;
+  padding-top: 3rem;
+  border-top: 1px solid #b9ccd2;
+}
+
+.author img {
+  flex: none;
+  width: 200px;
+  height: auto;
+}
+
+.author h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+footer {
+  padding: 4rem 1.25rem 2rem;
+  text-align: center;
+  font-size: 1rem;
+  color: #52666f;
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 600px) {
+  .title-block {
+    margin-top: 3rem;
+  }
+
+  .site-links .name {
+    width: 100%;
+  }
+
+  .game-card,
+  .author {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  th,
+  td {
+    padding: 0.6rem;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

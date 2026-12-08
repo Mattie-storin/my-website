@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A five-round game where you try to sort dots better than an artificial neuron.">
+<title>Beat the Neuron | Yilang Gao</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Open+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #17303a;
+    --soft: #52666f;
+    --line: #cfdde1;
+    --page: #eaf2f4;
+    --teal: #00758e;
+    --orange: #c4501b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Open Sans", Arial, sans-serif;
+    line-height: 1.55;
+  }
+
+  a { color: var(--teal); }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 0;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 3rem;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: Lora, Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.15;
+  }
+
+  .lead { max-width: 62ch; margin: 0.6rem 0 1.5rem; font-size: 1.05rem; }
+
+  .game {
+    display: grid;
+    grid-template-columns: minmax(0, 560px) minmax(280px, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  canvas.dragging { cursor: grabbing; }
+  canvas:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+  .help { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--soft); }
+
+  h2 { margin: 0 0 0.35rem; font-family: Lora, Georgia, serif; font-size: 1.6rem; line-height: 1.25; }
+
+  .round-count { margin: 0; font-weight: 600; font-size: 0.95rem; color: var(--soft); }
+
+  /* Fixed minimum height so the button does not jump when the text changes. */
+  #message { min-height: 6.2em; margin: 0 0 1rem; }
+
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.7rem 1.4rem;
+    border: 2px solid var(--teal);
+    border-radius: 6px;
+    background: var(--teal);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  button:hover { background: #005f74; border-color: #005f74; }
+  button:disabled { background: #7d949c; border-color: #7d949c; cursor: default; }
+  button.second { background: transparent; color: var(--teal); }
+  button.second:hover { background: #d8e8ec; border-color: var(--teal); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  [hidden] { display: none !important; }
+
+  .brain { margin: 1.5rem 0; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+  .brain h3, .scores caption { margin: 0; font-size: 1rem; font-weight: 600; text-align: left; }
+  .brain svg { display: block; width: 100%; max-width: 340px; height: auto; margin: 0.5rem 0; }
+  .brain p { margin: 0; font-size: 0.9rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+
+  .scores { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .scores caption { padding-bottom: 0.4rem; }
+  .scores th, .scores td { padding: 0.4rem 0; border-top: 1px solid var(--line); text-align: right; font-size: 0.95rem; }
+  .scores th:first-child { text-align: left; font-weight: 400; }
+  .scores thead th { font-weight: 600; }
+  .scores .won { font-weight: 800; color: var(--teal); }
+  #best { margin: 0.75rem 0 0; font-size: 0.9rem; color: var(--soft); }
+
+  @media (max-width: 800px) {
+    .game { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    #message { min-height: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="fromscratch.html">&larr; Brains and machines</a>
+  <nav aria-label="Main site">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="resume.html">Résumé</a>
+  </nav>
+</header>
+
+<main>
+  <h1>Beat the Neuron</h1>
+  <p class="lead">Place the line so it separates the orange triangles from the teal circles. Then one artificial neuron learns from the same dots. You are both scored on 400 new dots that neither of you has seen.</p>
+
+  <div class="game">
+    <div>
+      <canvas id="board" tabindex="0" role="application" aria-label="Game board. Use left and right arrow keys to tilt your line, and up and down arrow keys to slide it." aria-describedby="help"></canvas>
+      <p class="help" id="help">Drag either round handle. On a keyboard, click the board, then use &larr; &rarr; to tilt and &uarr; &darr; to slide.</p>
+    </div>
+
+    <div>
+      <p class="round-count" id="roundCount"></p>
+      <h2 id="roundName"></h2>
+      <p id="message" aria-live="polite"></p>
+      <div class="buttons">
+        <button id="mainButton" type="button">Lock in my line</button>
+        <button id="layerButton" class="second" type="button" hidden>Give it more neurons</button>
+      </div>
+
+      <section class="brain">
+        <h3>Inside the neuron</h3>
+        <svg viewBox="0 0 340 130" role="img" aria-label="Two inputs feeding one neuron. Thicker connections have larger weights.">
+          <line id="wire1" x1="92" y1="30" x2="205" y2="65" stroke="#9fb3ba" stroke-width="2"/>
+          <line id="wire2" x1="92" y1="100" x2="205" y2="65" stroke="#9fb3ba" stroke-width="2"/>
+          <line x1="232" y1="65" x2="272" y2="65" stroke="#17303a" stroke-width="2"/>
+          <circle cx="205" cy="65" r="27" fill="#17303a"/>
+          <text x="205" y="71" text-anchor="middle" font-size="17" fill="#fff" font-family="Open Sans, Arial">sum</text>
+          <g font-size="14" fill="#17303a" font-family="Open Sans, Arial">
+            <text x="84" y="35" text-anchor="end">left&ndash;right</text>
+            <text x="84" y="105" text-anchor="end">up&ndash;down</text>
+            <text x="278" y="70">guess</text>
+          </g>
+        </svg>
+        <p id="weights"></p>
+      </section>
+
+      <table class="scores">
+        <caption>New dots sorted correctly</caption>
+        <thead><tr><th scope="col">Round</th><th scope="col">You</th><th scope="col">Neuron</th></tr></thead>
+        <tbody id="scoreRows"></tbody>
+      </table>
+      <p id="best"></p>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ---------------------------------------------------------------
+   1. THE ROUNDS
+   Every dot is {x, y, label}. x and y run from -1 to 1.
+   label 1 = teal circle, label 0 = orange triangle.
+   --------------------------------------------------------------- */
+const TEAL = "#00758e", ORANGE = "#c4501b", INK = "#17303a";
+
+// Random number with a bell-curve shape (Box-Muller method).
+function bell() {
+  return Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+}
+
+// One dot near (cx, cy). Dots that land off the board are drawn again.
+function dotNear(cx, cy, spreadX, spreadY, label) {
+  let x, y;
+  do {
+    x = cx + bell() * spreadX;
+    y = cy + bell() * spreadY;
+  } while (Math.abs(x) > 0.95 || Math.abs(y) > 0.95);
+  return { x, y, label };
+}
+
+const ROUNDS = [
+  {
+    name: "Two clear groups",
+    hint: "A warm-up. The groups barely touch, so there are many good lines.",
+    dots: 60,
+    make: label => label ? dotNear(0.42, 0.35, 0.2, 0.2, 1) : dotNear(-0.4, -0.35, 0.2, 0.2, 0)
+  },
+  {
+    name: "Mixed in the middle",
+    hint: "Now the groups overlap. No line gets every dot right, so aim for the fewest mistakes.",
+    dots: 80,
+    make: label => label ? dotNear(-0.26, 0.2, 0.3, 0.3, 1) : dotNear(0.28, -0.2, 0.3, 0.3, 0)
+  },
+  {
+    name: "Stretched out",
+    hint: "These groups are long and thin. The angle of your line matters more than its position.",
+    dots: 70,
+    make: label => {
+      const along = Math.random() * 1.5 - 0.75;
+      const side = label ? 0.2 : -0.2;
+      return dotNear(along, along * 0.75 + side, 0.05, 0.11, label);
+    }
+  },
+  {
+    name: "Only ten clues",
+    hint: "You see just ten dots this time, but you are still tested on 400. Don't trust any single dot too much.",
+    dots: 10,
+    make: label => label ? dotNear(0.28, -0.3, 0.3, 0.27, 1) : dotNear(-0.28, 0.3, 0.3, 0.27, 0)
+  },
+  {
+    name: "The impossible one",
+    hint: "Each color sits in two opposite corners. One straight line can't separate them, but some lines do better than others.",
+    dots: 100,
+    make: label => {
+      const s = Math.random() < 0.5 ? 1 : -1;
+      return dotNear(0.48 * s, 0.48 * s * (label ? 1 : -1), 0.17, 0.17, label);
+    }
+  }
+];
+
+// Half of the dots are teal and half are orange.
+function makeDots(round, count) {
+  return Array.from({ length: count }, (_, i) => round.make(i % 2));
+}
+
+/* ---------------------------------------------------------------
+   2. THE LEARNERS
+   --------------------------------------------------------------- */
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+
+// Share of dots (0 to 1) that a guess function gets right.
+function accuracy(guess, dots) {
+  return dots.filter(d => (guess(d.x, d.y) > 0.5 ? 1 : 0) === d.label).length / dots.length;
+}
+
+// One neuron: multiply each input by a weight, add a bias, squash to 0-1.
+function newNeuron() {
+  return { w1: bell() * 0.5, w2: bell() * 0.5, bias: 0, step: 0 };
+}
+
+const neuronGuess = n => (x, y) => sigmoid(n.w1 * x + n.w2 * y + n.bias);
+
+// One learning step: nudge the weights to shrink the average mistake.
+function trainNeuron(n, dots, rate) {
+  let g1 = 0, g2 = 0, gb = 0;
+  for (const d of dots) {
+    const error = neuronGuess(n)(d.x, d.y) - d.label;
+    g1 += error * d.x;
+    g2 += error * d.y;
+    gb += error;
+  }
+  n.w1 -= rate * g1 / dots.length;
+  n.w2 -= rate * g2 / dots.length;
+  n.bias -= rate * gb / dots.length;
+  n.step++;
+}
+
+// A small network: 8 hidden neurons that feed one output neuron.
+const HIDDEN = 8;
+function newNetwork() {
+  // 4 numbers per hidden neuron (2 weights, bias, output weight) + 1 output bias
+  const size = HIDDEN * 4 + 1;
+  return {
+    p: Array.from({ length: size }, (_, i) => i === size - 1 ? 0 : bell()),
+    m: Array(size).fill(0), v: Array(size).fill(0), step: 0
+  };
+}
+
+const networkGuess = net => (x, y) => {
+  let z = net.p[HIDDEN * 4];
+  for (let h = 0; h < HIDDEN; h++) {
+    const i = h * 4;
+    z += net.p[i + 3] * Math.tanh(net.p[i] * x + net.p[i + 1] * y + net.p[i + 2]);
+  }
+  return sigmoid(z);
+};
+
+// Backpropagation, using the Adam update rule.
+function trainNetwork(net, dots) {
+  const g = Array(net.p.length).fill(0);
+  for (const d of dots) {
+    const error = (networkGuess(net)(d.x, d.y) - d.label) / dots.length;
+    for (let h = 0; h < HIDDEN; h++) {
+      const i = h * 4;
+      const a = Math.tanh(net.p[i] * d.x + net.p[i + 1] * d.y + net.p[i + 2]);
+      const back = error * net.p[i + 3] * (1 - a * a);
+      g[i] += back * d.x;
+      g[i + 1] += back * d.y;
+      g[i + 2] += back;
+      g[i + 3] += error * a;
+    }
+    g[HIDDEN * 4] += error;
+  }
+  net.step++;
+  for (let i = 0; i < g.length; i++) {
+    net.m[i] = 0.9 * net.m[i] + 0.1 * g[i];
+    net.v[i] = 0.999 * net.v[i] + 0.001 * g[i] * g[i];
+    const m = net.m[i] / (1 - 0.9 ** net.step);
+    const v = net.v[i] / (1 - 0.999 ** net.step);
+    net.p[i] -= 0.05 * m / (Math.sqrt(v) + 1e-8);
+  }
+}
+
+/* ---------------------------------------------------------------
+   3. GAME STATE
+   --------------------------------------------------------------- */
+const $ = id => document.getElementById(id);
+const canvas = $("board"), ctx = canvas.getContext("2d");
+const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+let roundIndex, phase, dots, testDots, handles, neuron, network, scores;
+// phase is "draw", "training", "result" or "end"
+
+function newGame() {
+  scores = [];
+  startRound(0);
+}
+
+function startRound(index) {
+  const round = ROUNDS[index];
+  roundIndex = index;
+  phase = "draw";
+  dots = makeDots(round, round.dots);
+  testDots = makeDots(round, 400);
+  handles = [{ x: -0.6, y: 0.05 }, { x: 0.6, y: 0.05 }];
+  neuron = null;
+  network = null;
+  $("roundCount").textContent = `Round ${index + 1} of ${ROUNDS.length}`;
+  $("roundName").textContent = round.name;
+  $("message").textContent = round.hint;
+  $("mainButton").textContent = "Lock in my line";
+  $("mainButton").disabled = false;
+  $("layerButton").hidden = true;
+  showWeights();
+  showScores();
+  draw();
+}
+
+// Which side of the player's line is a point on? Positive or negative.
+function side(x, y) {
+  const [a, b] = handles;
+  return (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
+}
+
+// The teal side is whichever side gets more of the visible dots right.
+function playerGuess() {
+  const guess = (x, y) => side(x, y) > 0 ? 1 : 0;
+  return accuracy(guess, dots) >= 0.5 ? guess : (x, y) => 1 - guess(x, y);
+}
+
+// Run `step` many times, drawing as we go, then call `done`.
+function animate(totalSteps, perFrame, step, done) {
+  let count = 0;
+  function frame() {
+    const batch = calm.matches ? totalSteps : perFrame;
+    for (let i = 0; i < batch && count < totalSteps; i++, count++) step();
+    showWeights();
+    draw();
+    if (count < totalSteps) requestAnimationFrame(frame);
+    else done();
+  }
+  frame();
+}
+
+function lockIn() {
+  phase = "training";
+  $("mainButton").disabled = true;
+  $("mainButton").textContent = "Neuron is learning…";
+  $("message").textContent = "Your line is locked. Watch the dashed line: that is the neuron changing its mind.";
+  neuron = newNeuron();
+  animate(600, 4, () => trainNeuron(neuron, dots, 1.2), finishRound);
+}
+
+const percent = v => (v * 100).toFixed(1) + "%";
+
+function finishRound() {
+  phase = "result";
+  const you = accuracy(playerGuess(), testDots);
+  const it = accuracy(neuronGuess(neuron), testDots);
+  scores.push({ you, it });
+  const last = roundIndex === ROUNDS.length - 1;
+
+  let text;
+  if (you > it) text = `You win this round, ${percent(you)} to ${percent(it)}.`;
+  else if (you < it) text = `The neuron wins this round, ${percent(it)} to ${percent(you)}.`;
+  else text = `A tie. You both scored ${percent(you)}.`;
+  if (last) text += " A single neuron can only draw a straight line, so it gets stuck here. Want to see what happens when it gets help?";
+
+  $("message").textContent = text;
+  $("mainButton").disabled = false;
+  $("mainButton").textContent = last ? "See final score" : "Next round";
+  $("layerButton").hidden = !last;
+  showScores();
+  draw();
+}
+
+// Bonus for the last round: eight hidden neurons working together.
+function addLayer() {
+  $("layerButton").hidden = true;
+  $("mainButton").disabled = true;
+  $("message").textContent = "Eight more neurons are learning together. Watch the shaded areas bend.";
+  phase = "training";
+  network = newNetwork();
+  animate(400, 3, () => trainNetwork(network, dots), () => {
+    phase = "result";
+    $("message").textContent = `With eight extra neurons it scores ${percent(accuracy(networkGuess(network), testDots))}. Each one draws its own line, and together they make a curved border. That is the basic idea behind deep learning.`;
+    $("mainButton").disabled = false;
+  });
+}
+
+function endGame() {
+  phase = "end";
+  const wins = scores.filter(s => s.you > s.it).length;
+  const losses = scores.filter(s => s.you < s.it).length;
+  const average = scores.reduce((sum, s) => sum + s.you, 0) / scores.length;
+  $("roundCount").textContent = "Final score";
+  $("roundName").textContent = wins > losses ? "You beat the neuron" : wins < losses ? "The neuron beat you" : "It's a draw";
+  $("message").textContent = `You won ${wins} of ${ROUNDS.length} rounds and the neuron won ${losses}. You sorted ${percent(average)} of new dots correctly on average. The dots are different every game.`;
+  $("mainButton").textContent = "Play again";
+  $("layerButton").hidden = true;
+  if (average > readBest()) {
+    try { localStorage.setItem("beatTheNeuronBest", average); } catch (e) { /* storage is off */ }
+  }
+  showScores();
+}
+
+function readBest() {
+  try { return Number(localStorage.getItem("beatTheNeuronBest")) || 0; } catch (e) { return 0; }
+}
+
+/* ---------------------------------------------------------------
+   4. SHOWING THINGS
+   --------------------------------------------------------------- */
+function showScores() {
+  $("scoreRows").innerHTML = ROUNDS.map((round, i) => {
+    const s = scores[i];
+    const cell = (mine, other) => s ? `<td class="${mine > other ? "won" : ""}">${percent(mine)}</td>` : "<td>–</td>";
+    return `<tr><th scope="row">${round.name}</th>${cell(s && s.you, s && s.it)}${cell(s && s.it, s && s.you)}</tr>`;
+  }).join("");
+  const best = readBest();
+  $("best").textContent = best ? `Your best average on this device: ${percent(best)}` : "";
+}
+
+function showWeights() {
+  const wires = [["wire1", "w1"], ["wire2", "w2"]];
+  for (const [id, key] of wires) {
+    const w = neuron ? neuron[key] : 0;
+    $(id).setAttribute("stroke-width", neuron ? Math.min(14, 1.5 + Math.abs(w) * 1.6) : 2);
+    $(id).setAttribute("stroke", !neuron ? "#9fb3ba" : w > 0 ? TEAL : ORANGE);
+  }
+  $("weights").textContent = neuron
+    ? `Step ${neuron.step}. Weights ${neuron.w1.toFixed(2)} and ${neuron.w2.toFixed(2)}, bias ${neuron.bias.toFixed(2)}. Thicker lines are stronger, and the color shows which answer they favor as the input grows.`
+    : "It hasn't seen the dots yet. Lock in your line to start its training.";
+}
+
+// Board coordinates (-1 to 1) to pixels, and back.
+let size = 560;
+const px = x => (x + 1) / 2 * size;
+const py = y => (1 - y) / 2 * size;
+
+function resize() {
+  const ratio = window.devicePixelRatio || 1;
+  size = canvas.clientWidth;
+  canvas.width = canvas.height = Math.round(size * ratio);
+  ctx.setTransform(canvas.width / size, 0, 0, canvas.height / size, 0, 0);
+  draw();
+}
+
+function shade(guess) {
+  const cells = 140, w = size / cells;
+  for (let i = 0; i < cells; i++) {
+    for (let j = 0; j < cells; j++) {
+      const g = guess((i + 0.5) / cells * 2 - 1, 1 - (j + 0.5) / cells * 2);
+      ctx.fillStyle = g > 0.5 ? "#d9edf1" : "#fae6dc";
+      ctx.fillRect(i * w, j * w, w + 0.6, w + 0.6);
+    }
+  }
+}
+
+// Smooth two-color shading for the player's straight line.
+function shadePlayer() {
+  const guess = playerGuess(), [a, b] = handles;
+  const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+  const ux = dx / len, uy = dy / len, far = 5;
+  const tealLeft = guess(a.x - uy * 0.1, a.y + ux * 0.1) === 1;
+  for (const s of [1, -1]) {
+    ctx.fillStyle = (s === 1) === tealLeft ? "#d9edf1" : "#fae6dc";
+    ctx.beginPath();
+    ctx.moveTo(px(a.x - ux * far), py(a.y - uy * far));
+    ctx.lineTo(px(a.x + ux * far), py(a.y + uy * far));
+    ctx.lineTo(px(a.x + ux * far - uy * far * s), py(a.y + uy * far + ux * far * s));
+    ctx.lineTo(px(a.x - ux * far - uy * far * s), py(a.y - uy * far + ux * far * s));
+    ctx.fill();
+  }
+}
+
+function longLine(x1, y1, x2, y2) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const ux = (x2 - x1) / len * 5, uy = (y2 - y1) / len * 5;
+  ctx.beginPath();
+  ctx.moveTo(px(x1 - ux), py(y1 - uy));
+  ctx.lineTo(px(x1 + ux), py(y1 + uy));
+  ctx.stroke();
+}
+
+function label(text, x, y) {
+  ctx.font = "600 14px 'Open Sans', Arial, sans-serif";
+  const w = ctx.measureText(text).width + 14;
+  const left = Math.min(Math.max(px(x) - w / 2, 6), size - w - 6);
+  const top = Math.min(Math.max(py(y) - 12, 6), size - 30);
+  ctx.fillStyle = INK;
+  ctx.fillRect(left, top, w, 24);
+  ctx.fillStyle = "#fff";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, left + 7, top + 12.5);
+}
+
+function draw() {
+  if (!dots) return;
+  ctx.clearRect(0, 0, size, size);
+  if (network) shade(networkGuess(network)); else shadePlayer();
+
+  for (const d of dots) {
+    const x = px(d.x), y = py(d.y), r = 6;
+    ctx.beginPath();
+    if (d.label) ctx.arc(x, y, r, 0, Math.PI * 2);
+    else { ctx.moveTo(x, y - r - 1); ctx.lineTo(x + r + 1, y + r - 1); ctx.lineTo(x - r - 1, y + r - 1); ctx.closePath(); }
+    ctx.fillStyle = d.label ? TEAL : ORANGE;
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke();
+  }
+  if (network) return;
+
+  // The neuron's line is where w1*x + w2*y + bias = 0.
+  if (neuron) {
+    const n = neuron, k = n.w1 * n.w1 + n.w2 * n.w2 || 1e-9;
+    const cx = -n.bias * n.w1 / k, cy = -n.bias * n.w2 / k;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([9, 7]);
+    longLine(cx, cy, cx - n.w2, cy + n.w1);
+    ctx.setLineDash([]);
+  }
+
+  const [a, b] = handles;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3;
+  longLine(a.x, a.y, b.x, b.y);
+  if (phase === "draw") {
+    for (const h of handles) {
+      ctx.beginPath();
+      ctx.arc(px(h.x), py(h.y), 12, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.stroke();
+    }
+  } else {
+    label("You", a.x, a.y);
+    if (neuron) {
+      // Put the neuron's label on its line, away from the player's label.
+      const n = neuron, k = n.w1 * n.w1 + n.w2 * n.w2 || 1e-9, len = Math.sqrt(k);
+      const cx = -n.bias * n.w1 / k, cy = -n.bias * n.w2 / k;
+      const tx = -n.w2 / len * 0.6, ty = n.w1 / len * 0.6;
+      const far = Math.hypot(cx + tx - a.x, cy + ty - a.y) > Math.hypot(cx - tx - a.x, cy - ty - a.y) ? 1 : -1;
+      label("Neuron", cx + tx * far, cy + ty * far);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------
+   5. CONTROLS
+   --------------------------------------------------------------- */
+let held = null;
+const clamp = v => Math.max(-0.93, Math.min(0.93, v));
+
+function pointerSpot(e) {
+  const box = canvas.getBoundingClientRect();
+  return {
+    x: clamp((e.clientX - box.left) / box.width * 2 - 1),
+    y: clamp(1 - (e.clientY - box.top) / box.height * 2)
+  };
+}
+
+// Move a handle, but never let the two handles sit on top of each other.
+function moveHandle(h, spot) {
+  const other = handles[0] === h ? handles[1] : handles[0];
+  if (Math.hypot(spot.x - other.x, spot.y - other.y) < 0.15) return;
+  h.x = spot.x;
+  h.y = spot.y;
+  draw();
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if (phase !== "draw") return;
+  const spot = pointerSpot(e);
+  const distance = h => Math.hypot(h.x - spot.x, h.y - spot.y);
+  held = distance(handles[0]) < distance(handles[1]) ? handles[0] : handles[1];
+  canvas.setPointerCapture(e.pointerId);
+  canvas.classList.add("dragging");
+  moveHandle(held, spot);
+});
+canvas.addEventListener("pointermove", e => { if (held) moveHandle(held, pointerSpot(e)); });
+for (const type of ["pointerup", "pointercancel"]) {
+  canvas.addEventListener(type, () => { held = null; canvas.classList.remove("dragging"); });
+}
+
+canvas.addEventListener("keydown", e => {
+  if (phase !== "draw" || !e.key.startsWith("Arrow")) return;
+  e.preventDefault();
+  const [a, b] = handles;
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  let angle = Math.atan2(b.y - a.y, b.x - a.x);
+  const half = Math.hypot(b.x - a.x, b.y - a.y) / 2;
+  let cx = mx, cy = my;
+  if (e.key === "ArrowLeft") angle += 0.05;
+  if (e.key === "ArrowRight") angle -= 0.05;
+  if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+    const move = e.key === "ArrowUp" ? 0.03 : -0.03;
+    cx = Math.max(-0.9, Math.min(0.9, mx - Math.sin(angle) * move));
+    cy = Math.max(-0.9, Math.min(0.9, my + Math.cos(angle) * move));
+  }
+  handles = [
+    { x: cx - Math.cos(angle) * half, y: cy - Math.sin(angle) * half },
+    { x: cx + Math.cos(angle) * half, y: cy + Math.sin(angle) * half }
+  ];
+  draw();
+});
+
+$("mainButton").addEventListener("click", () => {
+  if (phase === "draw") lockIn();
+  else if (phase === "result" && roundIndex < ROUNDS.length - 1) startRound(roundIndex + 1);
+  else if (phase === "result") endGame();
+  else if (phase === "end") newGame();
+});
+$("layerButton").addEventListener("click", addLayer);
+window.addEventListener("resize", resize);
+
+newGame();
+resize();
+</script>
+</body>
+</html>
